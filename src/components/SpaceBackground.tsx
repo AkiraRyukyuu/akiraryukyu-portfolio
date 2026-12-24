@@ -93,30 +93,28 @@ export default function SpaceBackground() {
       const MAGENTA = "rgba(215,80,200,ALPHA)";
       // positions relative to viewport; drawn taller than viewport so parallax has room
       const clouds: [number, number, number, number, number, string, number][] = [
-        // x, y, rx, ry, rot, color, alpha
-        [0.12, 0.18, 0.55, 0.38, -0.4, VIOLET, 0.42],
-        [0.0, 0.05, 0.35, 0.3, 0.2, PINK, 0.34],
-        [0.85, 0.22, 0.5, 0.42, 0.5, VIOLET, 0.4],
-        [0.95, 0.55, 0.38, 0.3, -0.3, PINK, 0.26],
-        [0.2, 0.75, 0.5, 0.32, 0.3, MINT, 0.2],
-        [0.55, 1.05, 0.6, 0.35, -0.2, VIOLET, 0.36],
-        [0.05, 1.3, 0.45, 0.35, 0.4, BLUE, 0.3],
-        [0.9, 1.45, 0.45, 0.35, -0.5, MAGENTA, 0.28],
-        [0.35, 0.45, 0.4, 0.18, -0.6, PINK, 0.16],
-        [0.7, 0.85, 0.45, 0.2, 0.5, MINT, 0.16],
-        [0.15, 1.75, 0.5, 0.35, -0.3, PINK, 0.28],
-        [0.8, 1.85, 0.5, 0.38, 0.4, VIOLET, 0.36],
-        [0.5, 2.05, 0.55, 0.3, -0.2, BLUE, 0.26],
+        // x, y, rx, ry, rot, color, alpha  (kept at edges/corners, small and faint)
+        [0.0, 0.02, 0.28, 0.2, -0.4, VIOLET, 0.1],
+        [-0.02, 0.2, 0.2, 0.16, 0.2, PINK, 0.07],
+        [1.0, 0.62, 0.26, 0.2, 0.5, VIOLET, 0.09],
+        [1.02, 0.08, 0.18, 0.14, -0.3, PINK, 0.05],
+        [-0.02, 0.72, 0.24, 0.18, 0.3, MINT, 0.05],
+        [0.05, 1.1, 0.28, 0.2, -0.2, VIOLET, 0.08],
+        [1.02, 1.25, 0.26, 0.2, 0.4, BLUE, 0.07],
+        [-0.02, 1.5, 0.24, 0.2, -0.5, MAGENTA, 0.06],
+        [1.02, 1.8, 0.26, 0.2, -0.3, PINK, 0.06],
+        [0.0, 1.95, 0.26, 0.2, 0.4, VIOLET, 0.08],
+        [1.0, 2.12, 0.22, 0.16, -0.2, MINT, 0.05],
       ];
       for (const [x, y, rx, ry, rot, col, a] of clouds) {
         const px = x * W * s;
         const py = y * H * s;
-        cloud(nc, px, py, rx * big * s, ry * big * s, rot, col, m ? a * 0.9 : a);
+        cloud(nc, px, py, rx * big * s * (m ? 0.8 : 1), ry * big * s * (m ? 0.8 : 1), rot, col, m ? a * 0.55 : a);
         // smaller wisps around each cloud for texture
         for (let i = 0; i < 5; i++) {
           const ox = (rnd() - 0.5) * rx * big * s * 1.4;
           const oy = (rnd() - 0.5) * ry * big * s * 1.4;
-          cloud(nc, px + ox, py + oy, rx * big * s * (0.25 + rnd() * 0.3), ry * big * s * (0.2 + rnd() * 0.3), rnd() * 3, col, a * 0.45);
+          cloud(nc, px + ox, py + oy, rx * big * s * (0.25 + rnd() * 0.3), ry * big * s * (0.2 + rnd() * 0.3), rnd() * 3, col, a * 0.35);
         }
       }
       // dark dust lanes cutting through clouds
@@ -142,12 +140,12 @@ export default function SpaceBackground() {
         const y = cy0 + dy * t + dx * off;
         const warm = rnd();
         const col = warm < 0.35 ? "rgba(255,225,235,ALPHA)" : warm < 0.7 ? "rgba(205,200,255,ALPHA)" : "rgba(190,220,255,ALPHA)";
-        cloud(mc, x, y, (0.08 + rnd() * 0.16) * big * s, (0.025 + rnd() * 0.05) * big * s, ang + (rnd() - 0.5) * 0.3, col, 0.07 + rnd() * 0.06);
+        cloud(mc, x, y, (0.08 + rnd() * 0.16) * big * s, (0.025 + rnd() * 0.05) * big * s, ang + (rnd() - 0.5) * 0.3, col, 0.009 + rnd() * 0.008);
       }
       // core glow of the band
       for (let i = 0; i < 30; i++) {
         const t = (i / 29 - 0.5) * 2 * span;
-        cloud(mc, cx0 + dx * t, cy0 + dy * t, 0.12 * big * s, 0.035 * big * s, ang, "rgba(255,235,245,ALPHA)", 0.06);
+        cloud(mc, cx0 + dx * t, cy0 + dy * t, 0.12 * big * s, 0.035 * big * s, ang, "rgba(255,235,245,ALPHA)", 0.007);
       }
       // dark rift along the band
       mc.globalCompositeOperation = "destination-out";
@@ -169,7 +167,7 @@ export default function SpaceBackground() {
         const y = cy0 * 2 + dy * t + dx * off;
         if (x < 0 || y < 0 || x > W || y > H * TALL) continue;
         const r = 0.25 + rnd() * 0.55;
-        dc.globalAlpha = 0.25 + rnd() * 0.55;
+        dc.globalAlpha = 0.18 + rnd() * 0.45;
         dc.fillStyle = STAR_COLORS[Math.floor(rnd() * STAR_COLORS.length)];
         dc.beginPath();
         dc.arc(x, y, r, 0, Math.PI * 2);
@@ -202,7 +200,7 @@ export default function SpaceBackground() {
       const drawPlanet = (x: number, y: number, R: number, ringed: boolean) => {
         // atmosphere halo
         const halo = bc.createRadialGradient(x, y, R * 0.9, x, y, R * 1.6);
-        halo.addColorStop(0, "rgba(180,150,255,0.22)");
+        halo.addColorStop(0, "rgba(180,150,255,0.035)");
         halo.addColorStop(1, "rgba(180,150,255,0)");
         bc.fillStyle = halo;
         bc.beginPath();
@@ -215,10 +213,10 @@ export default function SpaceBackground() {
           bc.rotate(-0.38);
           bc.scale(1, 0.28);
           for (const [r0, r1, a] of [
-            [1.35, 1.55, 0.28],
-            [1.6, 1.95, 0.38],
-            [2.0, 2.1, 0.18],
-            [2.15, 2.35, 0.22],
+            [1.35, 1.55, 0.035],
+            [1.6, 1.95, 0.05],
+            [2.0, 2.1, 0.02],
+            [2.15, 2.35, 0.028],
           ] as const) {
             const rg = bc.createRadialGradient(0, 0, R * r0, 0, 0, R * r1);
             rg.addColorStop(0, "rgba(255,210,230,0)");
@@ -240,15 +238,15 @@ export default function SpaceBackground() {
         // base: lit from upper-left
         const base = bc.createRadialGradient(x - R * 0.45, y - R * 0.45, R * 0.1, x, y, R * 1.15);
         if (ringed) {
-          base.addColorStop(0, "#f3d6ea");
-          base.addColorStop(0.35, "#c79ad6");
-          base.addColorStop(0.7, "#6e4f9c");
-          base.addColorStop(1, "#1d1433");
+          base.addColorStop(0, "#2c2340");
+          base.addColorStop(0.35, "#1b1530");
+          base.addColorStop(0.7, "#0e0b1c");
+          base.addColorStop(1, "#05040b");
         } else {
-          base.addColorStop(0, "#e8ecf5");
-          base.addColorStop(0.4, "#a7adc4");
-          base.addColorStop(0.75, "#555a74");
-          base.addColorStop(1, "#151726");
+          base.addColorStop(0, "#2e3242");
+          base.addColorStop(0.4, "#1b1d29");
+          base.addColorStop(0.75, "#0d0e17");
+          base.addColorStop(1, "#04050a");
         }
         bc.fillStyle = base;
         bc.fillRect(x - R, y - R, R * 2, R * 2);
@@ -258,7 +256,7 @@ export default function SpaceBackground() {
           bc.translate(x, y);
           bc.rotate(-0.38);
           for (let i = -6; i <= 6; i++) {
-            bc.fillStyle = i % 2 === 0 ? "rgba(255,200,225,0.10)" : "rgba(60,30,90,0.12)";
+            bc.fillStyle = i % 2 === 0 ? "rgba(255,200,225,0.04)" : "rgba(0,0,0,0.25)";
             bc.fillRect(-R, (i * R) / 6 - R / 18, R * 2, R / 9);
           }
           bc.restore();
@@ -282,16 +280,22 @@ export default function SpaceBackground() {
         }
         // night side shadow
         const shadow = bc.createRadialGradient(x - R * 0.5, y - R * 0.5, R * 0.4, x - R * 0.2, y - R * 0.2, R * 1.7);
-        shadow.addColorStop(0, "rgba(3,3,8,0)");
-        shadow.addColorStop(0.55, "rgba(3,3,8,0.35)");
-        shadow.addColorStop(1, "rgba(3,3,8,0.92)");
+        shadow.addColorStop(0, "rgba(4,5,10,0.25)");
+        shadow.addColorStop(0.45, "rgba(4,5,10,0.82)");
+        shadow.addColorStop(1, "rgba(4,5,10,0.98)");
         bc.fillStyle = shadow;
         bc.fillRect(x - R, y - R, R * 2, R * 2);
+        // thin lit rim on the upper-left limb (clipped to the disc)
+        bc.strokeStyle = ringed ? "rgba(240,200,235,0.42)" : "rgba(220,228,250,0.38)";
+        bc.lineWidth = Math.max(1.5, R * 0.035);
+        bc.beginPath();
+        bc.arc(x, y, R - bc.lineWidth / 2, Math.PI * 0.8, Math.PI * 1.55);
+        bc.stroke();
         bc.restore();
 
         // rim light
-        bc.strokeStyle = ringed ? "rgba(255,190,230,0.35)" : "rgba(210,225,255,0.3)";
-        bc.lineWidth = Math.max(1, R * 0.015);
+        bc.strokeStyle = ringed ? "rgba(255,190,230,0.18)" : "rgba(210,225,255,0.15)";
+        bc.lineWidth = Math.max(1, R * 0.012);
         bc.beginPath();
         bc.arc(x, y, R - bc.lineWidth / 2, Math.PI * 0.75, Math.PI * 1.6);
         bc.stroke();
@@ -430,9 +434,9 @@ export default function SpaceBackground() {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       // deep space base
       const bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
-      bg.addColorStop(0, "#04050b");
-      bg.addColorStop(0.5, "#060612");
-      bg.addColorStop(1, "#030308");
+      bg.addColorStop(0, "#05060a");
+      bg.addColorStop(0.5, "#04050a");
+      bg.addColorStop(1, "#030408");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
@@ -444,9 +448,9 @@ export default function SpaceBackground() {
       ctx.drawImage(nebula, -20 + nDrift, nY, W + 40, H * TALL);
 
       // milky way band, slightly different parallax
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = 0.8;
       ctx.drawImage(milky, -10 - nDrift * 0.6, -prog * H * (TALL - 1.05), W + 20, H * TALL);
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 0.7;
       ctx.drawImage(dust, 0, -prog * H * (TALL - 1.05), W, H * TALL);
       ctx.globalAlpha = 1;
 
