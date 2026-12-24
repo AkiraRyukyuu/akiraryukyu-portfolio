@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { X_URL } from "@/lib/data";
-import { XIcon } from "./Icons";
+import { TELEGRAM_URL, X_URL } from "@/lib/data";
+import { TelegramIcon, XIcon } from "./Icons";
 
 const links = [
   ["Work", "#work"],
@@ -65,6 +65,15 @@ export default function Nav() {
                 {l}
               </a>
             ))}
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="mt-1 flex items-center gap-2 rounded-xl border-t border-white/[0.06] px-4 py-3 text-sm text-white/80 hover:bg-white/5"
+            >
+              <TelegramIcon className="h-4 w-4" /> Message on Telegram
+            </a>
           </div>
         )}
       </div>

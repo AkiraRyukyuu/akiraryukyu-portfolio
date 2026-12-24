@@ -1,6 +1,7 @@
 export const X_URL = "https://x.com/AkiraRyukyu";
 export const X_DM_URL = "https://x.com/messages/compose?recipient_id=1415236671986012160";
 export const GITHUB_URL = "https://github.com/AkiraRyukyuu";
+export const TELEGRAM_URL = "https://t.me/ryukyu113";
 
 export const FOLLOWERS = 66434;
 export const FOLLOWERS_AS_OF = "Dec 24, 2026";

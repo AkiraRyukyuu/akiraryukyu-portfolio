@@ -4,11 +4,12 @@ import Stars from "@/components/Stars";
 import SpaceBackground from "@/components/SpaceBackground";
 import MusicToggle from "@/components/MusicToggle";
 import Counter from "@/components/Counter";
-import { ArrowUpRight, ChatIcon, CheckIcon, GithubIcon, ServiceIcon, XIcon } from "@/components/Icons";
+import { ArrowUpRight, ChatIcon, CheckIcon, GithubIcon, TelegramIcon, ServiceIcon, XIcon } from "@/components/Icons";
 import {
   FOLLOWERS,
   FOLLOWERS_AS_OF,
   GITHUB_URL,
+  TELEGRAM_URL,
   X_DM_URL,
   X_URL,
   builds,
@@ -92,6 +93,16 @@ function Hero() {
               className="glass inline-flex h-[52px] w-[52px] items-center justify-center rounded-2xl text-white/80 transition hover:text-white"
             >
               <GithubIcon className="h-5 w-5" />
+            </a>
+            <a
+              href={TELEGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Telegram"
+              title="Telegram"
+              className="glass inline-flex h-[52px] w-[52px] items-center justify-center rounded-2xl text-white/80 transition hover:text-white"
+            >
+              <TelegramIcon className="h-5 w-5" />
             </a>
           </div>
         </div>
@@ -429,6 +440,14 @@ function Contact() {
               >
                 <XIcon className="h-4 w-4" /> @AkiraRyukyu
               </a>
+              <a
+                href={TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass inline-flex items-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold text-white/90 transition hover:bg-white/[0.06]"
+              >
+                <TelegramIcon className="h-4 w-4" /> Message on Telegram
+              </a>
             </div>
           </div>
           <div className="relative mx-auto hidden h-[300px] w-full items-center justify-center md:flex">
@@ -455,6 +474,9 @@ function Footer() {
           </a>
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-white">
             <GithubIcon className="h-4 w-4" /> GitHub
+          </a>
+          <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-white">
+            <TelegramIcon className="h-4 w-4" /> Telegram
           </a>
         </div>
       </div>

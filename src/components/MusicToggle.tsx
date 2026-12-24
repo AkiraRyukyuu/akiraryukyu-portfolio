@@ -5,14 +5,27 @@ const KEY = "ryukyuu-soundtrack";
 const TARGET = 0.4;
 const FADE_MS = 1500;
 
-// Floating soundtrack toggle. Starts paused (browsers block autoplay); plays on click.
+type HintKind = "none" | "sound-on" | "tap";
+
+// Floating soundtrack toggle.
+// Auto-starts with a fade-in where the browser allows autoplay; otherwise starts on the first
+// user gesture anywhere on the page. If the visitor turned sound off, it stays off on later visits.
 export default function MusicToggle() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const fadeRef = useRef(0);
-  const wantRef = useRef(false); // user intent: should music be playing
+  const wantRef = useRef(false); // should music be playing (intent)
   const hiddenPauseRef = useRef(false);
+  const interactedRef = useRef(false); // user clicked the toggle at least once
+  const hintTimers = useRef<number[]>([]);
   const [playing, setPlaying] = useState(false);
-  const [hint, setHint] = useState(false);
+  const [hint, setHint] = useState<HintKind>("none");
+
+  const showHint = useCallback((kind: HintKind, delay = 0, hideAfter = 5000) => {
+    hintTimers.current.forEach((t) => window.clearTimeout(t));
+    hintTimers.current = [];
+    hintTimers.current.push(window.setTimeout(() => setHint(kind), delay));
+    if (hideAfter > 0) hintTimers.current.push(window.setTimeout(() => setHint("none"), delay + hideAfter));
+  }, []);
 
   const fadeTo = useCallback((to: number, ms: number, done?: () => void) => {
     const a = audioRef.current;
@@ -58,21 +71,51 @@ export default function MusicToggle() {
     setPlaying(false);
   }, [fadeTo]);
 
+  // Auto-start on load (unless the visitor turned sound off before)
   useEffect(() => {
     let saved: string | null = null;
     try {
       saved = localStorage.getItem(KEY);
     } catch {}
-    // Never autoplay: if the visitor had it on last time, just invite them to play.
-    if (saved !== "off") {
-      const t = window.setTimeout(() => setHint(true), 1400);
-      const t2 = window.setTimeout(() => setHint(false), 9000);
-      return () => {
-        window.clearTimeout(t);
-        window.clearTimeout(t2);
-      };
-    }
-  }, []);
+    if (saved === "off") return;
+
+    let cancelled = false;
+    const events = ["pointerdown", "touchstart", "keydown"] as const;
+    const cleanup = () => events.forEach((e) => window.removeEventListener(e, onGesture, true));
+    const onGesture = (ev: Event) => {
+      const target = ev.target as Element | null;
+      // The toggle handles its own clicks.
+      if (target && target.closest && target.closest(".music-toggle")) return;
+      if (ev.type === "keydown") {
+        const k = (ev as KeyboardEvent).key;
+        if (k === "Shift" || k === "Control" || k === "Alt" || k === "Meta" || k === "Tab") return;
+      }
+      cleanup();
+      if (cancelled || interactedRef.current || wantRef.current) return;
+      wantRef.current = true;
+      play().then((ok) => {
+        if (!ok) wantRef.current = false;
+        else showHint("sound-on", 0, 3500);
+      });
+    };
+
+    wantRef.current = true;
+    play().then((ok) => {
+      if (cancelled) return;
+      if (ok) {
+        showHint("sound-on", 600, 4000);
+      } else {
+        wantRef.current = false;
+        events.forEach((e) => window.addEventListener(e, onGesture, { capture: true, passive: true }));
+        showHint("tap", 1400, 8000);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [play, showHint]);
 
   useEffect(() => {
     const onVis = () => {
@@ -94,12 +137,14 @@ export default function MusicToggle() {
     return () => {
       document.removeEventListener("visibilitychange", onVis);
       cancelAnimationFrame(fadeRef.current);
+      hintTimers.current.forEach((t) => window.clearTimeout(t));
     };
   }, [play]);
 
   const toggle = async () => {
-    setHint(false);
-    if (wantRef.current) {
+    interactedRef.current = true;
+    setHint("none");
+    if (wantRef.current && playing) {
       wantRef.current = false;
       pause();
       try {
@@ -112,29 +157,33 @@ export default function MusicToggle() {
       try {
         localStorage.setItem(KEY, ok ? "on" : "off");
       } catch {}
+      if (ok) showHint("sound-on", 0, 3000);
     }
   };
 
+  const hintText = hint === "sound-on" ? "Sound on" : "Tap anywhere for sound";
+
   return (
     <div className="music-toggle fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
-      <audio ref={audioRef} src="/audio/soundtrack.mp3" loop preload="none" />
+      <audio ref={audioRef} src="/audio/soundtrack.mp3" loop preload="auto" />
       <span
         aria-hidden
-        className={`music-hint absolute bottom-full right-0 mb-2.5 pointer-events-none whitespace-nowrap rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/75 backdrop-blur-md transition-all duration-500 ${
-          hint && !playing ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
-        }`}
+        className={"music-hint absolute bottom-full right-0 mb-2.5 pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 px-3 py-1.5 text-xs text-white/75 backdrop-blur-md transition-all duration-500 " + (
+          hint !== "none" ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+        )}
       >
-        Play soundtrack
+        {hint === "sound-on" && <span className="h-1.5 w-1.5 rounded-full bg-[#5ef2c4] shadow-[0_0_8px_2px_rgba(94,242,196,.5)]" />}
+        {hintText}
       </span>
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? "Pause soundtrack" : "Play soundtrack"}
+        aria-label={playing ? "Turn sound off" : "Turn sound on"}
         aria-pressed={playing}
-        title={playing ? "Pause soundtrack" : "Play soundtrack"}
-        className={`music-btn group relative flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition ${
+        title={playing ? "Turn sound off" : "Turn sound on"}
+        className={"music-btn group relative flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition " + (
           playing ? "border-[#ff7ab8]/40" : "border-white/10 hover:border-white/25"
-        }`}
+        )}
       >
         {playing && <span className="music-pulse" aria-hidden />}
         {playing ? (
