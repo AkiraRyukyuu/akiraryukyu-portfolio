@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import Stars from "@/components/Stars";
+import SpaceBackground from "@/components/SpaceBackground";
 import Counter from "@/components/Counter";
 import { ArrowUpRight, ChatIcon, CheckIcon, GithubIcon, ServiceIcon, XIcon } from "@/components/Icons";
 import {
@@ -33,9 +34,7 @@ function SectionHead({ kicker, title, sub }: { kicker: string; title: React.Reac
 
 function Hero() {
   return (
-    <section id="top" className="noise relative overflow-hidden pb-16 pt-32 sm:pt-36 md:pb-24 md:pt-44">
-      <div className="grid-bg absolute inset-0" aria-hidden />
-      <Stars />
+    <section id="top" className="relative overflow-hidden pb-16 pt-32 sm:pt-36 md:pb-24 md:pt-44">
       <div className="pointer-events-none absolute -left-40 top-10 h-[520px] w-[520px] rounded-full bg-[#ff7ab8]/15 blur-[140px]" aria-hidden />
       <div className="pointer-events-none absolute -right-32 top-40 h-[560px] w-[560px] rounded-full bg-[#8b7bff]/20 blur-[150px]" aria-hidden />
       <div className="pointer-events-none absolute left-1/3 top-[420px] h-[300px] w-[300px] rounded-full bg-[#5ef2c4]/10 blur-[120px]" aria-hidden />
@@ -136,7 +135,7 @@ function Marquee() {
   const names = campaigns.map((c) => c.name);
   const row = [...names, ...names];
   return (
-    <div className="marquee relative overflow-hidden border-y border-white/[0.06] bg-white/[0.015] py-5">
+    <div className="marquee relative overflow-hidden border-y border-white/[0.06] bg-[#05060a]/35 py-5 backdrop-blur-[2px]">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-ink to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-ink to-transparent" />
       <div className="marquee-track flex w-max items-center gap-10 pr-10">
@@ -465,6 +464,7 @@ function Footer() {
 export default function Page() {
   return (
     <>
+      <SpaceBackground />
       <Reveal />
       <Nav />
       <main>

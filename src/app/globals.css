@@ -12,15 +12,18 @@
   --color-mint: #5ef2c4;
 }
 
-html { scroll-behavior: smooth; background: #05060a; }
+html { scroll-behavior: smooth; background: #04050b; }
 body {
-  background: #05060a;
+  background: transparent;
   color: #e8e9f0;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 ::selection { background: rgba(255, 122, 184, 0.35); }
+
+main h1, main h2, main h3, main p, .sky-text { text-shadow: 0 1px 18px rgba(3, 3, 10, 0.55); }
+.glass h3, .glass p, .glass .display, article h3, article p { text-shadow: none; }
 
 .display { font-family: var(--font-display); letter-spacing: -0.035em; }
 .mono { font-family: var(--font-mono); }
@@ -48,7 +51,7 @@ body {
 }
 
 .glass {
-  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  background: linear-gradient(180deg, rgba(16,18,28,0.72), rgba(9,10,17,0.78)), linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
   border: 1px solid rgba(255,255,255,0.08);
   backdrop-filter: blur(12px);
 }
