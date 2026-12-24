@@ -2,6 +2,7 @@ import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import Stars from "@/components/Stars";
 import SpaceBackground from "@/components/SpaceBackground";
+import MusicToggle from "@/components/MusicToggle";
 import Counter from "@/components/Counter";
 import { ArrowUpRight, ChatIcon, CheckIcon, GithubIcon, ServiceIcon, XIcon } from "@/components/Icons";
 import {
@@ -442,7 +443,7 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/[0.06]">
+    <footer className="border-t border-white/[0.06] pb-16 sm:pb-0">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-white/45 sm:flex-row sm:px-6">
         <div className="flex items-center gap-2.5">
           <img src="/astro.webp" alt="" className="h-7 w-auto" />
@@ -478,6 +479,7 @@ export default function Page() {
         <Contact />
       </main>
       <Footer />
+      <MusicToggle />
     </>
   );
 }
